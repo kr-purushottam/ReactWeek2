@@ -1,14 +1,17 @@
 import { createContext, useEffect, useState } from "react";
 
 export const ThemeContext = createContext(null);
+const THEME_KEY = "app-theme";
 
 export function ThemeProvider({children}) {
     const[theme, setTheme] = useState("light")
 
+    
     useEffect(() => {
-        if(typeof window !== "undefined") {
-            let currentTheme = JSON.parse(window.localStorage.getItem("app-theme"))
-            setTheme(currentTheme);
+        if(typeof window === "undefined") return
+        const saved = window.localStorage.getItem(THEME_KEY);
+        if(saved == "light" || saved == "dark") {
+            setTheme(saved)
         }
     },[])
 
@@ -22,10 +25,14 @@ export function ThemeProvider({children}) {
             document.body.style.backgroundColor = "#111"
             document.body.style.color = "#f7f7f7"
         }
-
-        if(typeof window !== "undefined")
-        window.localStorage.setItem("app-theme", JSON.stringify(theme))
     },[theme])
+
+    useEffect(() => {
+        if(typeof window === "undefined") return
+        window.localStorage.setItem(THEME_KEY, theme);
+    },[theme])
+
+    
 
     function toggleTheme() {
         setTheme((t) => t === "light" ? "dark" : "light")
